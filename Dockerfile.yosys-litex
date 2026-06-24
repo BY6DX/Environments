@@ -1,0 +1,49 @@
+# Yosys / nextpnr (oss-cad-suite) + LiteX environment for CI.
+FROM ubuntu:24.04
+
+ARG DEBIAN_FRONTEND=noninteractive
+
+SHELL ["/bin/bash", "-c"]
+
+# Pinned oss-cad-suite release (linux-x64).
+ARG OSS_CAD_DATE=2026-06-24
+ARG OSS_CAD_STAMP=20260624
+ARG OSS_CAD_URL=https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-${OSS_CAD_STAMP}.tgz
+
+# LiteX version tag to lock to.
+ARG LITEX_TAG=2026.04
+
+# Base build dependencies + RISC-V bare-metal toolchain (used by LiteX).
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        wget \
+        git \
+        xz-utils \
+        build-essential \
+        gcc-riscv64-unknown-elf \
+        libxcb1 libxcb-render0 libxcb-shape0 libxcb-xfixes0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install oss-cad-suite into /oss-cad-suite.
+RUN wget -qO /tmp/oss-cad-suite.tgz "${OSS_CAD_URL}" \
+    && tar -xzf /tmp/oss-cad-suite.tgz -C / \
+    && rm -f /tmp/oss-cad-suite.tgz
+
+# Install LiteX into /litex.
+WORKDIR /litex
+RUN . /oss-cad-suite/environment \
+    && pip3 install --no-cache-dir --upgrade pip \
+    && pip3 install --no-cache-dir meson ninja vcs-versioning sphinxcontrib-wavedrom
+RUN . /oss-cad-suite/environment \
+    && wget -q https://raw.githubusercontent.com/enjoy-digital/litex/master/litex_setup.py \
+    && python3 litex_setup.py init install --clone-depth=1 --config=full --tag=${LITEX_TAG}
+
+# Automatically source the oss-cad-suite environment for interactive/login
+# shells and for non-interactive `bash` invocations (via BASH_ENV).
+RUN printf '%s\n' '. /oss-cad-suite/environment' > /etc/profile.d/oss-cad-suite.sh \
+    && chmod +x /etc/profile.d/oss-cad-suite.sh
+ENV BASH_ENV=/oss-cad-suite/environment
+ENV PATH=/oss-cad-suite/bin:$PATH
+
+WORKDIR /root
+CMD ["/bin/bash", "-l"]
