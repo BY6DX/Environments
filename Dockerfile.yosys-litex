@@ -6,8 +6,8 @@ ARG DEBIAN_FRONTEND=noninteractive
 SHELL ["/bin/bash", "-c"]
 
 # Pinned oss-cad-suite release (linux-x64).
-ARG OSS_CAD_DATE=2026-06-24
-ARG OSS_CAD_STAMP=20260624
+ARG OSS_CAD_DATE=2026-08-01
+ARG OSS_CAD_STAMP=20260801
 ARG OSS_CAD_URL=https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${OSS_CAD_DATE}/oss-cad-suite-linux-x64-${OSS_CAD_STAMP}.tgz
 
 # LiteX version tag to lock to.
