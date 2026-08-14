@@ -45,5 +45,22 @@ RUN printf '%s\n' '. /oss-cad-suite/environment' > /etc/profile.d/oss-cad-suite.
 ENV BASH_ENV=/oss-cad-suite/environment
 ENV PATH=/oss-cad-suite/bin:$PATH
 
-WORKDIR /root
+# Create user account
+RUN <<EOF
+    # Remove 'ubuntu' user to free UID 1000
+    userdel -r ubuntu || true
+
+    # Create user group and user account
+    groupadd -g $GID -o $USERNAME
+    useradd -u $UID -m -g $USERNAME -G plugdev $USERNAME
+
+    # Add user account to sudoers
+    echo $USERNAME ' ALL = NOPASSWD: ALL' > /etc/sudoers.d/$USERNAME
+    chmod 0440 /etc/sudoers.d/$USERNAME
+EOF
+
+# Ensure that container runs in the 'root' user context
+USER root
+
+WORKDIR /workdir
 CMD ["/bin/bash", "-l"]
