@@ -18,6 +18,7 @@ ARG LITEX_TAG=2026.04
 
 # Base build dependencies + RISC-V bare-metal toolchain (used by LiteX).
 RUN apt-get update && apt-get install -y --no-install-recommends \
+        sudo \
         ca-certificates \
         wget \
         git \
