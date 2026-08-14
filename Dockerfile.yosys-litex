@@ -2,6 +2,9 @@
 FROM ubuntu:24.04
 
 ARG DEBIAN_FRONTEND=noninteractive
+ARG USERNAME=user
+ARG UID=1000
+ARG GID=1000
 
 SHELL ["/bin/bash", "-c"]
 
