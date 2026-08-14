@@ -63,8 +63,7 @@ RUN <<EOF
     chmod 0440 /etc/sudoers.d/$USERNAME
 EOF
 
-# Ensure that container runs in the 'root' user context
-USER root
+USER $USERNAME
 
 WORKDIR /workdir
 CMD ["/bin/bash", "-l"]
